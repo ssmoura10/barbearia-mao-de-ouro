@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}Erro {{ codigo }} · Barbearia Mão de Ouro{% endblock %}
+{% block conteudo %}
+<h2 class="t">Ops</h2>
+<div class="rule"></div>
+<p>{{ mensagem }}</p>
+<a class="btn" href="{{ url_for('agenda.inicio') }}">Ir para a agenda</a>
+{% endblock %}
