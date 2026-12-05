@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Novo horário · Barbearia Mão de Ouro{% endblock %}
+{% block topo %}
+<div class="bar">
+<div class="ttl"><img src="{{ url_for('static', filename='brasao.jpg') }}" alt="Brasão da Barbearia Mão de Ouro"><h1>Novo horário</h1></div>
+<a class="btn sec small" href="{{ url_for('agenda.agenda') }}">Voltar</a>
+</div>
+<div class="pole"></div>
+{% endblock %}
+{% macro campo(nome, rotulo, tipo='text', max=60, dica='') %}
+<label for="{{ nome }}">{{ rotulo }}</label>
+<input id="{{ nome }}" name="{{ nome }}" type="{{ tipo }}" maxlength="{{ max }}" required value="{{ valores.get(nome, '') }}"{% if erros.get(nome) %} aria-invalid="true" aria-describedby="e-{{ nome }}"{% endif %}{% if dica %} placeholder="{{ dica }}"{% endif %}>
+{% if erros.get(nome) %}<div class="erro-campo" id="e-{{ nome }}">{{ erros[nome] }}</div>{% endif %}
+{% endmacro %}
+{% block conteudo %}
+{% if aviso %}
+<div class="alert" role="alert"><span class="sym" aria-hidden="true">⚠&#xFE0E;</span><span>{{ aviso }}</span></div>
+{% endif %}
+<form method="post" action="{{ url_for('agenda.novo') }}" novalidate>
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{{ campo('nome', 'Nome do cliente', 'text', 60) }}
+{{ campo('telefone', 'Telefone com DDD', 'tel', 20, '(11) 90000-0000') }}
+{{ campo('servico', 'Serviço', 'text', 40) }}
+<div class="row2">
+<div>{{ campo('data', 'Data', 'text', 10, 'dd/mm/aaaa') }}</div>
+<div>{{ campo('hora', 'Hora', 'text', 5, '14:00') }}</div>
+</div>
+<fieldset class="chan">
+<legend>Canal</legend>
+<div class="chan">
+{% for valor, rotulo in (('aplicativo', 'Aplicativo'), ('whatsapp', 'WhatsApp'), ('chegada', 'Chegada')) %}
+<div><input type="radio" id="canal-{{ valor }}" name="canal" value="{{ valor }}"{% if valores.get('canal') == valor %} checked{% endif %}><label for="canal-{{ valor }}">{{ rotulo }}</label></div>
+{% endfor %}
+</div>
+{% if erros.get('canal') %}<div class="erro-campo">{{ erros['canal'] }}</div>{% endif %}
+</fieldset>
+<p></p>
+<button class="btn" type="submit">Salvar horário</button>
+</form>
+{% endblock %}

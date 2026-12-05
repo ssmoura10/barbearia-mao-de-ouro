@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Agenda do dia · Barbearia Mão de Ouro{% endblock %}
+{% block topo %}
+<div class="bar">
+<div class="ttl"><img src="{{ url_for('static', filename='brasao.jpg') }}" alt="Brasão da Barbearia Mão de Ouro"><h1>Agenda do dia</h1></div>
+<form method="post" action="{{ url_for('auth.sair') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sec small" type="submit">Sair</button></form>
+</div>
+<div class="pole"></div>
+{% endblock %}
+{% block conteudo %}
+<div class="date">
+<a class="btn sec small" href="{{ url_for('agenda.agenda', data=anterior) }}" aria-label="Dia anterior">‹</a>
+<span class="d">{{ rotulo_dia }}</span>
+<a class="btn sec small" href="{{ url_for('agenda.agenda', data=seguinte) }}" aria-label="Próximo dia">›</a>
+</div>
+<a class="btn" href="{{ url_for('agenda.novo', data=dia.isoformat()) }}">＋ Novo horário</a>
+
+{% for i in itens %}
+<section class="card" aria-label="{{ i.hora }} {{ i.nome }}">
+<div class="h">
+<div>
+<div class="time">{{ i.hora }}</div>
+<div class="who">{{ i.nome }}</div>
+<div class="meta">{{ i.servico }}</div>
+<span class="chip">{{ i.canal }}</span>
+</div>
+<span class="tag s-{{ i.status }}">{% if i.status == 'atendido' or i.status == 'confirmado' %}✔{% elif i.status == 'faltou' %}✕{% else %}○{% endif %} {{ i.status_rotulo }}</span>
+</div>
+{% if i.acoes %}
+<div class="acts">
+{% for acao in i.acoes %}
+{% if acao == 'lembrar' %}
+<a class="btn small gold" href="{{ i.link_lembrete }}" target="_blank" rel="noopener noreferrer">Lembrar por WhatsApp</a>
+{% else %}
+<form class="inline" method="post" action="{{ url_for('agenda.status', id_agendamento=i.id) }}">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<input type="hidden" name="status" value="{{ acao }}">
+<button class="btn small{% if acao == 'atendido' %}{% else %} sec{% endif %}" type="submit">{{ rotulos[acao] }}</button>
+</form>
+{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+</section>
+{% else %}
+<p class="vazio">Nenhum horário neste dia.</p>
+{% endfor %}
+{% endblock %}
