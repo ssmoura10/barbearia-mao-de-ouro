@@ -139,11 +139,13 @@ def rotulo_dia(dia: date):
     return f"{DIAS_SEMANA[dia.weekday()]}, {data_br(dia)}"
 
 
-def link_whatsapp(telefone, nome, servico, data_hora):
+def link_whatsapp(telefone, nome, servico, data_hora, endereco=""):
     """Monta o link do WhatsApp com a mensagem de confirmação pronta."""
     dia = datetime.strptime(data_hora, "%Y-%m-%d %H:%M")
     mensagem = (
         f"Olá, {nome}! Confirmando seu horário na Barbearia Mão de Ouro: "
         f"{servico}, {data_br(dia)} às {hora_curta(data_hora[11:16])}. Pode confirmar?"
     )
+    if endereco:
+        mensagem += f" Endereço: {endereco}."
     return f"https://wa.me/55{telefone}?text={quote(mensagem, safe='')}"

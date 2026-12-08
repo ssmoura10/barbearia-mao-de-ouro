@@ -23,6 +23,8 @@ def create_app(config=None):
         # são perdidas quando o servidor reinicia).
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         DATABASE=_caminho_banco(app),
+        # Endereço comercial exibido no resumo e na mensagem de lembrete (opcional).
+        ENDERECO_BARBEARIA=os.environ.get("ENDERECO_BARBEARIA", "").strip()[:120],
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         # Em HTTPS o cookie é Secure. Para testar localmente em HTTP, COOKIE_SEGURO=0.

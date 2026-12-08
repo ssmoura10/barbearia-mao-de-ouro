@@ -1,7 +1,7 @@
 """Telas e operações da agenda: consultar o dia, registrar horário e atualizar status."""
 from datetime import date, timedelta
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, abort, flash, g, redirect, render_template, request, url_for
 
 from . import regras, repositorio
 from .auth import login_required
@@ -41,7 +41,8 @@ def agenda():
                 "status_rotulo": regras.ROTULO_STATUS[linha["status"]],
                 "acoes": acoes,
                 "link_lembrete": regras.link_whatsapp(
-                    linha["telefone"], linha["nome"], linha["servico"], linha["data_hora"]
+                    linha["telefone"], linha["nome"], linha["servico"], linha["data_hora"],
+                    current_app.config["ENDERECO_BARBEARIA"],
                 )
                 if "lembrar" in acoes
                 else None,
@@ -55,6 +56,25 @@ def agenda():
         anterior=(dia - timedelta(days=1)).isoformat(),
         seguinte=(dia + timedelta(days=1)).isoformat(),
         rotulos=regras.ROTULO_STATUS,
+    )
+
+
+@bp.route("/resumo")
+@login_required
+def resumo():
+    dia = _dia_pedido()
+    contagem = repositorio.contar_por_status(g.usuario["id_usuario"], dia.isoformat())
+    linhas = [(rotulo, contagem.get(chave, 0)) for chave, rotulo in regras.ROTULO_STATUS.items()]
+    return render_template(
+        "resumo.html",
+        dia=dia,
+        rotulo_dia=regras.rotulo_dia(dia),
+        atendidos=contagem.get("atendido", 0),
+        total=sum(contagem.values()),
+        linhas=linhas,
+        endereco=current_app.config["ENDERECO_BARBEARIA"],
+        anterior=(dia - timedelta(days=1)).isoformat(),
+        seguinte=(dia + timedelta(days=1)).isoformat(),
     )
 
 
