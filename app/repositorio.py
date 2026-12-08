@@ -111,3 +111,15 @@ def atualizar_status(id_usuario, id_agendamento, status):
         (status, id_agendamento, id_usuario),
     )
     db.commit()
+
+
+def contar_por_status(id_usuario, dia_iso):
+    """Quantidade de horários do dia agrupada por status."""
+    linhas = get_db().execute(
+        """SELECT status, COUNT(*) AS total
+             FROM Agendamento
+            WHERE id_usuario = ? AND substr(data_hora, 1, 10) = ?
+            GROUP BY status""",
+        (id_usuario, dia_iso),
+    ).fetchall()
+    return {linha["status"]: linha["total"] for linha in linhas}
