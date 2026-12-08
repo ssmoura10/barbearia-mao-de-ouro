@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Resumo do dia · Barbearia Mão de Ouro{% endblock %}
+{% block topo %}
+<div class="bar">
+<div class="ttl"><img src="{{ url_for('static', filename='brasao.jpg') }}" alt="Brasão da Barbearia Mão de Ouro"><h1>Resumo do dia</h1></div>
+<a class="btn sec small" href="{{ url_for('agenda.agenda', data=dia.isoformat()) }}">Voltar</a>
+</div>
+<div class="pole"></div>
+{% endblock %}
+{% block conteudo %}
+<div class="date">
+<a class="btn sec small" href="{{ url_for('agenda.resumo', data=anterior) }}" aria-label="Dia anterior">‹</a>
+<span class="d">{{ rotulo_dia }}</span>
+<a class="btn sec small" href="{{ url_for('agenda.resumo', data=seguinte) }}" aria-label="Próximo dia">›</a>
+</div>
+<section class="card" aria-label="Total de atendimentos">
+<div class="meta">Atendimentos realizados</div>
+<div class="time" id="total-atendidos">{{ atendidos }}</div>
+<div class="meta">de {{ total }} horário{{ '' if total == 1 else 's' }} no dia</div>
+</section>
+<section class="card" aria-label="Horários por status">
+<div class="who">Horários por status</div>
+<ul class="lista-status">
+{% for rotulo, quantidade in linhas %}<li><span>{{ rotulo }}</span><strong>{{ quantidade }}</strong></li>
+{% endfor %}</ul>
+</section>
+{% if endereco %}
+<section class="card" aria-label="Endereço da barbearia">
+<div class="who">Endereço da barbearia</div>
+<div class="meta">{{ endereco }}</div>
+</section>
+{% endif %}
+{% endblock %}

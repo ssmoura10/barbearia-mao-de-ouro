@@ -14,6 +14,7 @@
 <a class="btn sec small" href="{{ url_for('agenda.agenda', data=seguinte) }}" aria-label="Próximo dia">›</a>
 </div>
 <a class="btn" href="{{ url_for('agenda.novo', data=dia.isoformat()) }}">＋ Novo horário</a>
+<a class="btn sec menu-resumo" href="{{ url_for('agenda.resumo', data=dia.isoformat()) }}">▤ Resumo do dia</a>
 
 {% for i in itens %}
 <section class="card" aria-label="{{ i.hora }} {{ i.nome }}">
